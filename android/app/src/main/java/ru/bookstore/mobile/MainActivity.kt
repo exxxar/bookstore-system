@@ -479,7 +479,6 @@ fun BookstoreApp(store: Store, activity: MainActivity) {
         }
     }
 }
-}
 
 @Composable private fun ModeChooser(apiUrl: String, onApiUrl: (String) -> Unit, email: String, onEmail: (String) -> Unit,
     password: String, onPassword: (String) -> Unit, busy: Boolean, message: String, onDemo: () -> Unit, onRegister: (String,String) -> Unit, onLogin: () -> Unit) {
@@ -505,8 +504,8 @@ fun BookstoreApp(store: Store, activity: MainActivity) {
                 if (registerMode) {
                     OutlinedTextField(firstName, { firstName = it }, label = { Text("Имя") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(lastName, { lastName = it }, label = { Text("Фамилия") }, modifier = Modifier.fillMaxWidth())
-                    Button(onClick = { onRegister(firstName,lastName) }, enabled = !busy && email.isNotBlank() && password.length >= 8, Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Создать аккаунт") }
-                } else Button(onClick = onLogin, enabled = !busy && email.contains("@") && password.isNotBlank(), Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Войти") }
+                    Button(onClick = { onRegister(firstName,lastName) }, enabled = !busy && email.isNotBlank() && password.length >= 8, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Создать аккаунт") }
+                } else Button(onClick = onLogin, enabled = !busy && email.contains("@") && password.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Войти") }
                 TextButton(onClick = { registerMode = !registerMode }) { Text(if(registerMode) "Уже есть аккаунт? Войти" else "Регистрация нового пользователя") }
             }
         }
@@ -628,7 +627,7 @@ private fun courierStatusLabel(status:String)=when(status){"assigned"->"Назн
 
 @Composable private fun CartScreen(books: List<Book>, cart: Map<Int, Int>, demo: Boolean, onQuantity: (Int, Int) -> Unit, onCheckout: (String) -> Unit) {
     val subtotal = books.sumOf { it.price * (cart[it.id] ?: 0) }
-    val total = subtotal + if (deliveryType == "courier") deliveryQuote?.fee ?: 0.0 else 0.0
+    val total = subtotal
     var promo by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         if (books.isEmpty()) EmptyState("Корзина пока пустая", "Добавьте книги из каталога")
@@ -799,7 +798,7 @@ private fun courierStatusLabel(status:String)=when(status){"assigned"->"Назн
             OutlinedTextField(customerName, onName, label = { Text("ФИО получателя") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(address, onAddress, label = { Text("Адрес доставки") }, modifier = Modifier.fillMaxWidth())
             if (promoCode.isNotBlank()) Text("Промокод: $promoCode", color = accent, modifier = Modifier.padding(top = 8.dp))
-            Button(onClick = onCheckout, enabled = customerName.isNotBlank() && phone.isNotBlank() && address.isNotBlank(), Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Оформить заказ") }
+            Button(onClick = onCheckout, enabled = customerName.isNotBlank() && phone.isNotBlank() && address.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Оформить заказ") }
         } else Text("В демо-режиме редактирование профиля и адресов локально ограничено.", color=Color.Gray, modifier=Modifier.padding(top=12.dp))
         Button(onClick = onLogout, Modifier.fillMaxWidth().padding(top = 12.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray)) { Text("Выйти") }
     }
