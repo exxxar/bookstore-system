@@ -53,7 +53,9 @@ assert "ANDROID_KEYSTORE_PATH" in workflow and "Signing secrets are incomplete" 
 main = (android / "app/src/main/java/ru/bookstore/mobile/MainActivity.kt").read_text(encoding="utf-8")
 assert "api!!" not in main, "Unsafe non-null assertion remains for API client"
 assert "token?.takeIf { it.isNotBlank() }" in main or "result.token?.takeIf" in main
-assert "requireApi()" in main and "fromJson<List<String>?" in main
+assert "requireApi()" in main, "API access guard is missing"
+assert "parseSavedAddresses(" in main, "Saved-address parsing helper is missing"
+assert "TypeToken<List<String>>" in main, "Saved-address JSON parser is missing"
 assert "deliveryQuote(DeliveryQuoteRequest" in main and "deliveryMethod = deliveryType" in main
 assert "durationMinutes" in main and "routeSource" in main
 assert "pickupPointId" in main and "savedAddressItems" in main and "OsmRoutePreview" in main
