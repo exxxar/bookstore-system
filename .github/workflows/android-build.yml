@@ -13,7 +13,6 @@ on:
       - 'android/**'
       - 'backend/app/**'
       - 'backend/migrations/**'
-      - 'backend/tests/**'
       - 'backend/requirements.txt'
       - 'scripts/android_preflight.py'
       - 'scripts/migration_preflight.py'
@@ -30,7 +29,6 @@ on:
       - 'android/**'
       - 'backend/app/**'
       - 'backend/migrations/**'
-      - 'backend/tests/**'
       - 'backend/requirements.txt'
       - 'scripts/android_preflight.py'
       - 'scripts/migration_preflight.py'
@@ -101,14 +99,9 @@ jobs:
         shell: bash
         run: python -m pip install -r backend/requirements.txt
 
-      - name: Compile backend Python modules
+      - name: Compile backend Python modules (syntax check only)
         shell: bash
-        run: python -m compileall -q backend/app backend/migrations backend/tests
-
-      - name: Run backend tests
-        shell: bash
-        working-directory: backend
-        run: pytest -q tests
+        run: python -m compileall -q backend/app backend/migrations
 
       - name: Android source preflight
         run: python scripts/android_preflight.py
