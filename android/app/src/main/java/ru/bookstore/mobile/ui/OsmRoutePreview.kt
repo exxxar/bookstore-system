@@ -22,7 +22,10 @@ fun OsmRoutePreview(origin: GeoPoint?, destination: GeoPoint?, routeCoordinates:
         Configuration.getInstance().userAgentValue = context.packageName
         MapView(context).apply { setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); controller.setZoom(12.0); controller.setCenter(OsmPoint(origin.latitude,origin.longitude)) }
     }
-    AndroidView(Modifier.fillMaxWidth().height(230.dp),factory={map},update={m->
+    AndroidView(
+        modifier = Modifier.fillMaxWidth().height(230.dp),
+        factory = { map },
+        update = { m ->
         m.overlays.removeAll { it is Marker || it is Polyline }
         val valid=routeCoordinates.orEmpty().mapNotNull { c -> if(c.size>=2&&c[0].isFinite()&&c[1].isFinite()&&c[0] in -180.0..180.0&&c[1] in -90.0..90.0) OsmPoint(c[1],c[0]) else null }
         val routePoints=if(valid.size>=2) valid else listOf(OsmPoint(origin.latitude,origin.longitude),OsmPoint(destination.latitude,destination.longitude))

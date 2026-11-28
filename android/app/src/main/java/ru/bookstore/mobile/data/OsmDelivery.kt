@@ -109,6 +109,6 @@ object OsmDeliveryService {
         val safeMinimum = minimum.takeIf { it.isFinite() && it >= 0 } ?: 0.0
         val amount = max(safeMinimum, safeBase + km * safeRate).roundToInt().toDouble()
         val fallback = route.source != "OSRM"
-        DeliveryQuote(km, amount, route.source, if (fallback) "Маршрутный сервис недоступен; расстояние оценено по прямой с коэффициентом 1,25 и может отличаться от дорожного маршрута." else null, route.durationSeconds.takeIf { it > 0 }?.let { (it / 60.0).roundToInt() })
+        return DeliveryQuote(km, amount, route.source, if (fallback) "Маршрутный сервис недоступен; расстояние оценено по прямой с коэффициентом 1,25 и может отличаться от дорожного маршрута." else null, route.durationSeconds.takeIf { it > 0 }?.let { (it / 60.0).roundToInt() })
     }
 }

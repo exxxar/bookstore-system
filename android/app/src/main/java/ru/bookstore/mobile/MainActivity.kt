@@ -77,7 +77,9 @@ fun BookstoreApp(store: Store, activity: MainActivity) {
     var address by remember { mutableStateOf("") }
     var promoCode by remember { mutableStateOf("") }
     var user by remember { mutableStateOf<User?>(null) }
-    var savedAddresses by remember { mutableStateOf(try { Gson().fromJson<List<String>?>(store.savedAddresses, object : TypeToken<List<String>>() {}.type).orEmpty().filterNotNull().map { it.trim() }.filter { it.isNotBlank() } } catch (_: Exception) { emptyList() })
+    var savedAddresses by remember { mutableStateOf(parseSavedAddresses(store.savedAddresses)) }
+    var notifications by remember { mutableStateOf(emptyList<UserNotificationDto>()) }
+    var unreadNotifications by remember { mutableIntStateOf(0) }
     var savedAddressItems by remember { mutableStateOf(emptyList<SavedAddressDto>()) }
     var bookReviews by remember { mutableStateOf<ReviewsPage?>(null) }
     var deliveryType by remember { mutableStateOf("courier") }
@@ -959,4 +961,14 @@ private fun orderStatusLabel(status: String): String = when (status.lowercase())
         if(items.isEmpty()) EmptyState("Уведомлений пока нет","Здесь будут новости о заказах и доставке")
         else LazyColumn { items(items,key={it.id}) { item -> Card(Modifier.fillMaxWidth().padding(vertical=5.dp),colors=CardDefaults.cardColors(containerColor=if(item.readAt==null) Color(0xFFEAF5F1) else Color.White)) { Column(Modifier.padding(14.dp)) { Row(verticalAlignment=Alignment.CenterVertically) { Text(item.title,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f)); if(item.readAt==null) Text("НОВОЕ",fontSize=10.sp,color=accent,fontWeight=FontWeight.Bold) }; Text(item.message,modifier=Modifier.padding(top=5.dp)); item.createdAt?.let { Text(it.replace("T"," ").take(16),fontSize=11.sp,color=Color.Gray,modifier=Modifier.padding(top=6.dp)) }; if(item.readAt==null) TextButton(onClick={onRead(item.id)}) { Text("Отметить прочитанным") } } } } }
     }
+}
+
+private fun parseSavedAddresses(raw: String): List<String> {
+    return try {
+        val type = object : TypeToken<List<String>>() {}.type
+        (Gson().fromJson<List<String>>(raw, type) ?: emptyList())
+            .mapNotNull { it?.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+    } catch (_: Exception) { emptyList() }
 }

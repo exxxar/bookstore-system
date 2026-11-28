@@ -91,8 +91,8 @@ fun OsmMapPicker(initialPoint: GeoPoint?, initialQuery: String, originPoint: Geo
                         }
                         polygon.title = zone.name
                         polygon.fillPaint.color = android.graphics.Color.argb(48, 46, 139, 120)
-                        polygon.strokePaint.color = android.graphics.Color.argb(180, 46, 139, 120)
-                        polygon.strokePaint.strokeWidth = 3f
+                        polygon.outlinePaint.color = android.graphics.Color.argb(180, 46, 139, 120)
+                        polygon.outlinePaint.strokeWidth = 3f
                         if (polygon.points.size >= 3) map.overlays.add(polygon)
                     }
                     originPoint?.let { point -> Marker(map).apply { position = OsmGeoPoint(point.latitude, point.longitude); setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM); title = "Магазин / отправление"; snippet = "Точка отправления"; map.overlays.add(this) } }
