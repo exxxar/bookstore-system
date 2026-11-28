@@ -93,7 +93,7 @@ fun BookstoreApp(store: Store, activity: MainActivity) {
     var deliveryQuote by remember { mutableStateOf<DeliveryQuote?>(null) }
     var showMapPicker by remember { mutableStateOf(false) }
     var mapTarget by remember { mutableStateOf("delivery") }
-    var storeOriginAddress by remember { mutableStateOf(store.getStoreOriginAddress()) }
+    var storeOriginAddress by remember { mutableStateOf(store.storeOriginAddress) }
     var deliveryBaseFeeText by remember { mutableStateOf(store.deliveryBaseFee.toString()) }
     var deliveryPerKmText by remember { mutableStateOf(store.deliveryPerKm.toString()) }
     var deliveryMinFeeText by remember { mutableStateOf(store.deliveryMinFee.toString()) }
@@ -456,7 +456,7 @@ fun BookstoreApp(store: Store, activity: MainActivity) {
             if (showMapPicker) {
                 OsmMapPicker(initialPoint = if (mapTarget == "store") storeOriginPoint else if (mapTarget == "pickup") pickupLocation else deliveryPoint, initialQuery = if (mapTarget == "store") storeOriginAddress else if (mapTarget == "pickup") pickupPoint else address, originPoint = if (mapTarget == "delivery") storeOriginPoint else null, zones = if (mapTarget == "delivery") deliveryZones else emptyList(), pickupPoints = pickupPoints,
                     onSelect = { point, resolvedAddress ->
-                        if (mapTarget == "store") { storeOriginPoint = point; store.storeLat = point.latitude; store.storeLon = point.longitude; storeOriginAddress = resolvedAddress; store.setStoreOriginAddress(resolvedAddress); deliveryQuote = null; message = "Координаты магазина сохранены" }
+                        if (mapTarget == "store") { storeOriginPoint = point; store.storeLat = point.latitude; store.storeLon = point.longitude; storeOriginAddress = resolvedAddress; store.storeOriginAddress = resolvedAddress; deliveryQuote = null; message = "Координаты магазина сохранены" }
                         else if (mapTarget == "pickup") { pickupPoint = "Пункт выдачи на карте: $resolvedAddress"; pickupPointId = null; pickupLocation = point; message = "Точка самовывоза выбрана на карте" }
                         else { deliveryPoint = point; store.deliveryLat = point.latitude; store.deliveryLon = point.longitude; address = resolvedAddress; deliveryQuote = null; message = "Адрес доставки выбран" }
                     }, onDismiss = { showMapPicker = false })

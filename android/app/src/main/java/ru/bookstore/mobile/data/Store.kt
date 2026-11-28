@@ -20,8 +20,6 @@ class Store(context:Context) {
     var storeLat:Double? get()=prefs.getString("store_lat",null)?.toDoubleOrNull(); set(value){prefs.edit().putString("store_lat",value?.takeIf { it.isFinite() }?.toString()).apply()}
     var storeLon:Double? get()=prefs.getString("store_lon",null)?.toDoubleOrNull(); set(value){prefs.edit().putString("store_lon",value?.takeIf { it.isFinite() }?.toString()).apply()}
     var storeOriginAddress:String get()=prefs.getString("store_origin_address","") ?: ""; set(value){prefs.edit().putString("store_origin_address",value.trim()).apply()}
-    fun getStoreOriginAddress():String = storeOriginAddress
-    fun setStoreOriginAddress(value:String){storeOriginAddress=value}
     var deliveryBaseFee:Double get()=prefs.getString("delivery_base_fee","100")?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: 100.0; set(value){prefs.edit().putString("delivery_base_fee",value.takeIf { it.isFinite() && it >= 0 }?.toString() ?: "100").apply()}
     var deliveryPerKm:Double get()=prefs.getString("delivery_per_km","25")?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: 25.0; set(value){prefs.edit().putString("delivery_per_km",value.takeIf { it.isFinite() && it >= 0 }?.toString() ?: "25").apply()}
     var deliveryMinFee:Double get()=prefs.getString("delivery_min_fee","100")?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: 100.0; set(value){prefs.edit().putString("delivery_min_fee",value.takeIf { it.isFinite() && it >= 0 }?.toString() ?: "100").apply()}
