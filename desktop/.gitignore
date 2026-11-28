@@ -1,0 +1,19 @@
+# Electron desktop
+node_modules/
+dist/
+build/
+out/
+release/
+electron-builder-cache/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+logs/
+*.tsbuildinfo
+# User/runtime state and diagnostics
+userData/
+data/
+backups/
+exports/

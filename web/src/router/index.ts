@@ -1,0 +1,13 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+import CatalogView from '../views/CatalogView.vue'
+import BookView from '../views/BookView.vue'
+import CartView from '../views/CartView.vue'
+import AccountView from '../views/AccountView.vue'
+import FavoritesView from '../views/FavoritesView.vue'
+import CollectionsView from '../views/CollectionsView.vue'
+import CustomBookView from '../views/CustomBookView.vue'
+import AboutView from '../views/AboutView.vue'
+import FeedbackView from '../views/FeedbackView.vue'
+import CompareView from '../views/CompareView.vue'
+export default createRouter({history:createWebHistory(),routes:[{path:'/',component:HomeView},{path:'/catalog',component:CatalogView},{path:'/book/:id',component:BookView},{path:'/cart',component:CartView},{path:'/account',component:AccountView},{path:'/favorites',component:FavoritesView},{path:'/collections',component:CollectionsView},{path:'/custom-book',component:CustomBookView},{path:'/about',component:AboutView},{path:'/feedback',component:FeedbackView},{path:'/compare',component:CompareView}]})

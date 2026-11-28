@@ -1,0 +1,8 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('bookstoreDesktop',Object.freeze({
+ isDesktop:true,platform:process.platform,electronVersion:process.versions.electron,
+ getConfig:()=>ipcRenderer.invoke('desktop:get-config'),getLogs:()=>ipcRenderer.invoke('desktop:logs'),exportDiagnostics:()=>ipcRenderer.invoke('desktop:export-diagnostics'),saveConfig:c=>ipcRenderer.invoke('desktop:save-config',c),
+ checkHealth:()=>ipcRenderer.invoke('desktop:health'),startBackend:()=>ipcRenderer.invoke('desktop:start-backend'),stopBackend:()=>ipcRenderer.invoke('desktop:stop-backend'),serviceStatus:()=>ipcRenderer.invoke('desktop:service-status'),serviceControl:a=>ipcRenderer.invoke('desktop:service-control',a),installService:()=>ipcRenderer.invoke('desktop:install-service'),uninstallService:()=>ipcRenderer.invoke('desktop:uninstall-service'),
+ checkPython:p=>ipcRenderer.invoke('desktop:python-check',p),chooseDatabase:()=>ipcRenderer.invoke('desktop:choose-db'),backup:()=>ipcRenderer.invoke('desktop:backup'),backupNow:()=>ipcRenderer.invoke('desktop:backup-now'),restoreBackup:()=>ipcRenderer.invoke('desktop:restore-backup'),monitor:()=>ipcRenderer.invoke('desktop:monitor'),checkUpdate:()=>ipcRenderer.invoke('desktop:check-update'),openExternal:u=>ipcRenderer.invoke('desktop:open-external',u),openPath:p=>ipcRenderer.invoke('desktop:open-path',p),openAdmin:()=>ipcRenderer.invoke('desktop:open-admin'),openSettings:()=>ipcRenderer.invoke('desktop:open-settings'),openMonitor:()=>ipcRenderer.invoke('desktop:open-monitor'),openLogs:()=>ipcRenderer.invoke('desktop:open-logs'),
+ onBackendStatus:cb=>ipcRenderer.on('backend-status',(_,data)=>cb(data)),onOpenSettings:cb=>ipcRenderer.on('open-desktop-settings',cb)
+}));

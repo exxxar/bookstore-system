@@ -1,0 +1,13 @@
+# Local generated/runtime data; retain .gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.bak
+*.backup
+uploads/
+generated/
+exports/
+backups/
+!*.example
+!.gitkeep

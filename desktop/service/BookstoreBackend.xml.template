@@ -1,0 +1,20 @@
+<service>
+  <id>BookstoreBackend</id>
+  <name>Bookstore Library System API</name>
+  <description>Local FastAPI service for Bookstore Library System desktop.</description>
+  <executable>BookstoreBackendRuntime.exe</executable>
+  <arguments>--host 127.0.0.1 --port 8000 --database "${BOOKSTORE_DB}"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <env name="APP_ENV" value="desktop" />
+  <env name="APP_DEBUG" value="false" />
+  <env name="DEMO_MODE" value="false" />
+  <env name="SECRET_KEY" value="${BOOKSTORE_SECRET}" />
+  <env name="DATABASE_URL" value="sqlite:///${BOOKSTORE_DB}" />
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="5 sec" />
+  <onfailure action="restart" delay="15 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <log mode="roll" />
+</service>

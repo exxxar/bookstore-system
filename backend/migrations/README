@@ -1,0 +1,1 @@
+Migration scripts are managed by Alembic. Generate revisions from backend folder with `alembic revision --autogenerate -m '...'`.

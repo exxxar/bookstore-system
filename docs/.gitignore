@@ -1,0 +1,8 @@
+# Temporary office/editor files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

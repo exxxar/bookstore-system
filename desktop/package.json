@@ -1,0 +1,128 @@
+{
+  "name": "bookstore-desktop",
+  "version": "0.6.0",
+  "description": "Bookstore Library System Desktop — Release Candidate",
+  "main": "src/main.cjs",
+  "author": "Bookstore Library System",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"npm:admin-dev\" \"npm:electron-dev\"",
+    "admin-dev": "npm --prefix ../admin run dev",
+    "electron-dev": "wait-on http://127.0.0.1:5174 && electron .",
+    "build-admin": "npm --prefix ../admin run build && node scripts/copy-admin-dist.cjs",
+    "start": "electron .",
+    "dist-win": "npm run build-admin && electron-builder --win nsis",
+    "dist-portable": "npm run build-admin && electron-builder --win portable",
+    "dist-linux": "npm run build-admin && electron-builder --linux AppImage",
+    "prepare-backend": "node -e \"console.log(\\\"Backend source is bundled in resources for packaged app\\\")\"",
+    "build-backend-runtime": "../scripts/build_backend_runtime_win.bat"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "local.bookstore.librarysystem",
+    "productName": "Bookstore Library System",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/bookstore.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ],
+          "artifactName": "BookstoreLibrarySystem-${version}-Setup-${arch}.${ext}"
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ],
+          "artifactName": "BookstoreLibrarySystem-${version}-Portable-${arch}.${ext}"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bookstore Admin",
+      "installerLanguages": [
+        "ru_RU",
+        "en_US"
+      ],
+      "language": "Russian",
+      "perMachine": true,
+      "allowElevation": true,
+      "installerIcon": "build/bookstore.ico",
+      "uninstallerIcon": "build/bookstore.ico",
+      "include": "installer.nsh",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    },
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!**/.env",
+          "!**/data/**",
+          "!**/uploads/**"
+        ]
+      },
+      {
+        "from": "../admin/dist",
+        "to": "admin/dist"
+      },
+      {
+        "from": "backend-runtime",
+        "to": "backend-runtime",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "service/BookstoreBackend.xml.template",
+        "to": "service/BookstoreBackend.xml.template"
+      },
+      {
+        "from": "service-scripts",
+        "to": "service-scripts",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "service/BookstoreBackend.exe",
+        "to": "service/BookstoreBackend.exe",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "artifactName": "BookstoreLibrarySystem-${version}-${arch}.${ext}"
+  },
+  "productName": "Bookstore Library System"
+}

@@ -1,0 +1,10 @@
+# Vue/Vite client
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+coverage/

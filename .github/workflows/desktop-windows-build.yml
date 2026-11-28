@@ -1,0 +1,73 @@
+name: Bookstore Desktop Windows Build
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'desktop-v*'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate release version
+        shell: pwsh
+        run: |
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          if (-not $pkg.version) { throw 'Desktop version missing' }
+          Write-Host "Building version $($pkg.version)"
+      - name: Install backend dependencies and run tests
+        run: |
+          python -m pip install -r backend\requirements.txt
+          python -m pytest backend\tests -q
+      - name: Build backend runtime
+        run: cmd /c scripts\build_backend_runtime_win.bat
+      - name: Verify backend runtime
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'desktop/backend-runtime/bookstore-backend.exe')) { throw 'Backend runtime executable was not produced' }
+          $size = (Get-Item 'desktop/backend-runtime/bookstore-backend.exe').Length
+          if ($size -lt 1000000) { throw "Backend runtime suspiciously small ($size bytes)" }
+      - name: Download WinSW service wrapper
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/service | Out-Null
+          $url = 'https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile 'desktop/service/BookstoreBackend.exe'
+          if ((Get-Item 'desktop/service/BookstoreBackend.exe').Length -lt 1000000) { throw 'WinSW download appears incomplete' }
+      - name: Install admin dependencies
+        run: npm install
+        working-directory: admin
+      - name: Install desktop dependencies
+        run: npm install
+        working-directory: desktop
+      - name: Build installer and portable
+        run: npm run build-admin && npx electron-builder --win nsis portable
+        working-directory: desktop
+      - name: Verify release artifacts and create checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem 'desktop/release' -File | Where-Object { $_.Extension -eq '.exe' }
+          if ($files.Count -lt 2) { throw "Expected NSIS installer and portable executable, found $($files.Count)" }
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          $installer = $files | Where-Object { $_.Name -match 'Setup' }
+          $portable = $files | Where-Object { $_.Name -match 'Portable' }
+          if (-not $installer) { throw 'Installer artifact not found by name' }
+          if (-not $portable) { throw 'Portable artifact not found by name' }
+          foreach ($f in $files) { if ($f.Length -lt 50000000) { throw "Artifact suspiciously small: $($f.Name) ($($f.Length) bytes)" } }
+          $hashes = $files | ForEach-Object { Get-FileHash $_.FullName -Algorithm SHA256 }
+          $hashes | ForEach-Object { "$($_.Hash)  $([System.IO.Path]::GetFileName($_.Path))" } | Set-Content 'desktop/release/SHA256SUMS.txt'
+          $report = [ordered]@{ version=$pkg.version; run=$env:GITHUB_RUN_NUMBER; commit=$env:GITHUB_SHA; generatedAt=(Get-Date).ToUniversalTime().ToString('o'); artifacts=@($files | ForEach-Object { [ordered]@{name=$_.Name;bytes=$_.Length;sha256=(Get-FileHash $_.FullName -Algorithm SHA256).Hash} }) }
+          $report | ConvertTo-Json -Depth 5 | Set-Content 'desktop/release/release-report.json'
+          Get-ChildItem 'desktop/release' | Format-Table Name,Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookstore-desktop-windows-${{ github.run_number }}
+          path: desktop/release/*

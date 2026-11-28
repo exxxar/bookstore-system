@@ -1,0 +1,8 @@
+# Script-generated output and logs
+*.log
+tmp/
+temp/
+.cache/
+.env
+.env.*
+!.env.example

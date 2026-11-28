@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import {useShopStore} from '../stores/shop'
+import BookCover from './BookCover.vue'
+const props=defineProps<{book:any;compact?:boolean}>();const shop=useShopStore()
+</script>
+<template><article class="book-card"><RouterLink :to="`/book/${book.id}`" class="book-cover-link"><BookCover :book="book"/></RouterLink><div class="book-info"><div><RouterLink :to="`/book/${book.id}`"><h3>{{book.title}}</h3></RouterLink><p>{{book.authors?.map((a:any)=>a.full_name).join(', ')}}</p></div><strong>{{Number(book.price).toLocaleString('ru-RU')}} ₽</strong></div><div class="card-actions"><button class="add-button" @click="shop.addCart(book);shop.notify('Книга добавлена в корзину')" :disabled="!book.stock_quantity">{{book.stock_quantity?'В корзину +':'Нет в наличии'}}</button><button class="compare-button" :class="{active:shop.compareIds.includes(book.id)}" @click="shop.toggleCompare(book.id)" :aria-label="shop.compareIds.includes(book.id)?'Убрать из сравнения':'Добавить к сравнению'">⇄</button><button class="favorite-button" :class="{active:shop.favorites.includes(book.id)}" @click="shop.toggleFavorite(book.id);shop.notify(shop.favorites.includes(book.id)?'Добавлено в избранное':'Удалено из избранного')">{{shop.favorites.includes(book.id)?'♥':'♡'}}</button></div></article></template>

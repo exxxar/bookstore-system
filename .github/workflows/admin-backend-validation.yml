@@ -1,0 +1,92 @@
+name: Admin and Backend Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'admin/**'
+      - 'backend/**'
+      - 'docs/STAGE_5_8.md'
+      - 'docs/STAGE_5_9.md'
+      - 'docs/STAGE_6_0.md'
+      - 'docs/STAGE_6_1.md'
+      - 'docs/STAGE_6_2.md'
+      - 'docs/STAGE_6_3.md'
+      - 'docs/STAGE_6_4.md'
+      - 'docs/STAGE_6_5.md'
+      - 'docs/STAGE_6_6.md'
+      - 'docs/STAGE_6_7.md'
+      - 'backend/app/services/route_optimizer.py'
+      - 'backend/tests/test_route_optimizer.py'
+      - 'backend/app/services/delivery_optimization.py'
+      - 'backend/tests/test_delivery_optimization.py'
+      - 'admin/src/App.vue'
+      - 'backend/app/api/routes/logistics.py'
+      - 'backend/app/models/logistics.py'
+      - 'backend/app/schemas/logistics.py'
+      - 'backend/app/services/logistics.py'
+      - 'backend/app/services/delivery_optimization.py'
+      - 'backend/tests/test_logistics.py'
+      - 'backend/tests/test_delivery_optimization.py'
+      - 'scripts/migration_preflight.py'
+      - '.github/workflows/admin-backend-validation.yml'
+  pull_request:
+    paths:
+      - 'admin/**'
+      - 'backend/**'
+      - 'docs/STAGE_5_8.md'
+      - 'docs/STAGE_5_9.md'
+      - 'docs/STAGE_6_0.md'
+      - 'docs/STAGE_6_1.md'
+      - 'docs/STAGE_6_2.md'
+      - 'docs/STAGE_6_3.md'
+      - 'docs/STAGE_6_4.md'
+      - 'docs/STAGE_6_5.md'
+      - 'docs/STAGE_6_6.md'
+      - 'docs/STAGE_6_7.md'
+      - 'backend/app/services/route_optimizer.py'
+      - 'backend/tests/test_route_optimizer.py'
+      - 'backend/app/services/delivery_optimization.py'
+      - 'backend/tests/test_delivery_optimization.py'
+      - 'admin/src/App.vue'
+      - 'backend/app/api/routes/logistics.py'
+      - 'backend/app/models/logistics.py'
+      - 'backend/app/schemas/logistics.py'
+      - 'backend/app/services/logistics.py'
+      - 'backend/app/services/delivery_optimization.py'
+      - 'backend/tests/test_logistics.py'
+      - 'backend/tests/test_delivery_optimization.py'
+      - 'scripts/migration_preflight.py'
+      - '.github/workflows/admin-backend-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Compile backend
+        run: python -m compileall -q backend/app backend/migrations backend/tests
+      - name: Backend tests
+        working-directory: backend
+        run: pytest -q tests
+      - name: Migration preflight on clean SQLite
+        run: python scripts/migration_preflight.py
+      - name: Install Admin dependencies
+        working-directory: admin
+        run: npm install
+      - name: Build Admin SPA
+        working-directory: admin
+        run: npm run build
